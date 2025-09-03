@@ -1,0 +1,59 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+config_setting(
+    name = "macos",
+    constraint_values = [
+        "@platforms//os:macos",
+    ],
+)
+
+cc_library(
+    name = "libcnary",
+    srcs = [
+        "libcnary/node.c",
+        "libcnary/node_list.c",
+    ],
+    hdrs = [
+        "libcnary/include/node.h",
+        "libcnary/include/node_list.h",
+        "libcnary/include/object.h",
+    ],
+    includes = [
+        "libcnary/include",
+    ],
+)
+
+cc_library(
+    name = "libplist",
+    srcs = glob([
+        "src/*.c"
+    ]),
+    hdrs = glob([
+        "src/*.h",
+        "include/plist/*.h"
+    ]),
+    deps = [
+        ":libcnary",
+    ],
+    defines = [
+        "LIBPLIST_STATIC=1",
+        "PACKAGE_VERSION=\\\"2.0.0\\\"",
+    ] + select({
+        ":macos": [
+            "HAVE_MEMMEM=1",
+            "HAVE_TIMEGM=1",
+            "HAVE_STRNDUP=1",
+            "HAVE_STRPTIME=1",
+            "HAVE_GMTIME_R=1",
+            "HAVE_TM_TM_ZONE=1",
+            "HAVE_LOCALTIME_R=1",
+            "HAVE_TM_TM_GMTOFF=1",
+        ],
+        "//conditions:default": [],
+    }),
+    includes = [
+        "src",
+        "include"
+    ],
+    visibility = ["//visibility:public"]
+)
